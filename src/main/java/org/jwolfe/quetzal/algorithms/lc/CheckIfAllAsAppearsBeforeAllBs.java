@@ -3,18 +3,40 @@ package org.jwolfe.quetzal.algorithms.lc;
 public class CheckIfAllAsAppearsBeforeAllBs {
     class Solution {
         public boolean checkString(String s) {
-            if(s == null || s.length() < 2) {
+            if (s == null || s.length() < 2) {
+                return true;
+            }
+
+            boolean bSeen = false;
+            for (int i = 0; i < s.length(); i++) {
+                char c = s.charAt(i);
+                if (c == 'a' && bSeen) {
+                    return false;
+                }
+
+                if (c == 'b') {
+                    bSeen = true;
+                }
+            }
+
+            return true;
+        }
+    }
+
+    class Solution_Correct_1 {
+        public boolean checkString(String s) {
+            if (s == null || s.length() < 2) {
                 return true;
             }
 
             int i = 0;
             int n = s.length();
 
-            while(i < n && s.charAt(i) == 'a') {
+            while (i < n && s.charAt(i) == 'a') {
                 i++;
             }
 
-            while(i < n && s.charAt(i) == 'b') {
+            while (i < n && s.charAt(i) == 'b') {
                 i++;
             }
 
