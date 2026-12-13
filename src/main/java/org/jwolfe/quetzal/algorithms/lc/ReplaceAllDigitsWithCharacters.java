@@ -3,14 +3,41 @@ package org.jwolfe.quetzal.algorithms.lc;
 public class ReplaceAllDigitsWithCharacters {
     class Solution {
         public String replaceDigits(String s) {
-            if(s == null || s.length() == 0) {
+            if (s == null || s.length() < 2) {
+                return s;
+            }
+
+            int n = s.length();
+            StringBuilder builder = new StringBuilder();
+
+            for (int i = 0; i < n; i++) {
+                if (i % 2 == 0) {
+                    // Even Index
+                    builder.append(s.charAt(i));
+                } else {
+                    // Odd Index
+                    char c = s.charAt(i - 1);
+                    int x = s.charAt(i) - '0';
+
+                    char sc = (char) (c + x);
+                    builder.append(sc);
+                }
+            }
+
+            return builder.toString();
+        }
+    }
+
+    class Solution_Correct_1 {
+        public String replaceDigits(String s) {
+            if (s == null || s.length() == 0) {
                 return s;
             }
 
             int n = s.length();
 
             StringBuilder builder = new StringBuilder();
-            for(int i = 1; i < n; i += 2) {
+            for (int i = 1; i < n; i += 2) {
                 char c = s.charAt(i - 1);
                 int x = s.charAt(i) - '0';
 
@@ -18,7 +45,7 @@ public class ReplaceAllDigitsWithCharacters {
                 builder.append((char) (c + x));
             }
 
-            if(n % 2 != 0) {
+            if (n % 2 != 0) {
                 builder.append(s.charAt(n - 1));
             }
 
