@@ -7,8 +7,65 @@ import java.util.Queue;
 
 public class FindAllGroupsOfFarmland {
     class Solution {
+        int bottomRow;
+        int bottomCol;
+
+        int[][] directions = new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
         public int[][] findFarmland(int[][] land) {
-            if(land == null || land.length == 0 || land[0].length == 0) {
+            if (land == null || land.length == 0 || land[0].length == 0) {
+                return new int[0][0];
+            }
+
+            int m = land.length;
+            int n = land[0].length;
+
+            List<int[]> ans = new ArrayList<>();
+
+            boolean[][] visited = new boolean[m][n];
+            for (int r = 0; r < m; r++) {
+                for (int c = 0; c < n; c++) {
+                    int cell = land[r][c];
+
+                    if (cell == 1) {
+                        // farm land
+                        if (!visited[r][c]) {
+                            bottomRow = r;
+                            bottomCol = c;
+                            dfs(land, visited, r, c);
+
+                            int[] result = new int[]{r, c, bottomRow, bottomCol};
+                            ans.add(result);
+                        }
+                    }
+                }
+            }
+
+            return ans.stream().toArray(int[][]::new);
+        }
+
+        private void dfs(int[][] land, boolean[][] visited, int row, int col) {
+            visited[row][col] = true;
+
+            bottomRow = Math.max(bottomRow, row);
+            bottomCol = Math.max(bottomCol, col);
+
+            for (int[] dir : directions) {
+                int r = row + dir[0];
+                int c = col + dir[1];
+
+                if (r >= 0 && r < land.length && c >= 0 && c < land[0].length) {
+                    if (!visited[r][c] && land[r][c] == 1) {
+                        dfs(land, visited, r, c);
+                    }
+                }
+            }
+        }
+    }
+
+    class Solution_Correct_1 {
+        public int[][] findFarmland(int[][] land) {
+            if (land == null || land.length == 0 || land[0].length == 0) {
                 return new int[0][0];
             }
 
@@ -16,35 +73,35 @@ public class FindAllGroupsOfFarmland {
             int n = land[0].length;
 
             List<int[]> results = new ArrayList<>();
-            for(int r = 0; r < m; r++) {
+            for (int r = 0; r < m; r++) {
                 for (int c = 0; c < n; c++) {
-                    if(land[r][c] == 1) {
+                    if (land[r][c] == 1) {
                         // land;
                         int i = r;
                         int j = c;
-                        for(i = r; i < m && land[i][c] == 1; i++) {
-                            for(j = c; j < n && land[i][j] == 1; j++) {
+                        for (i = r; i < m && land[i][c] == 1; i++) {
+                            for (j = c; j < n && land[i][j] == 1; j++) {
                                 land[i][j] = 0;
                             }
                         }
 
-                        results.add(new int[] {r, c, i - 1, j - 1});
+                        results.add(new int[]{r, c, i - 1, j - 1});
                     }
                 }
             }
 
             int[][] answer = new int[results.size()][2];
             int index = 0;
-            for(var entry : results) {
-                answer[index++] = new int[] {entry[0], entry[1], entry[2], entry[3]};
+            for (var entry : results) {
+                answer[index++] = new int[]{entry[0], entry[1], entry[2], entry[3]};
             }
 
             return answer;
         }
 
         private void print(int[][] arr) {
-            for(int[] row : arr) {
-                for(int cell : row) {
+            for (int[] row : arr) {
+                for (int cell : row) {
                     System.out.print(cell + " ");
                 }
 
@@ -57,7 +114,7 @@ public class FindAllGroupsOfFarmland {
 
     class Solution_TLE {
         public int[][] findFarmland(int[][] land) {
-            if(land == null || land.length == 0 || land[0].length == 0) {
+            if (land == null || land.length == 0 || land[0].length == 0) {
                 return new int[0][0];
             }
 
@@ -67,21 +124,21 @@ public class FindAllGroupsOfFarmland {
             List<int[]> results = new ArrayList<>();
             boolean[][] visited = new boolean[m][n];
 
-            for(int r = 0; r < m; r++) {
+            for (int r = 0; r < m; r++) {
                 for (int c = 0; c < n; c++) {
-                    if(land[r][c] == 1 && !visited[r][c]) {
+                    if (land[r][c] == 1 && !visited[r][c]) {
                         // land;
                         int[] last = visitLand(land, r, c, visited);
 
-                        results.add(new int[] {r, c, last[0], last[1]});
+                        results.add(new int[]{r, c, last[0], last[1]});
                     }
                 }
             }
 
             int[][] answer = new int[results.size()][2];
             int index = 0;
-            for(var entry : results) {
-                answer[index++] = new int[] {entry[0], entry[1], entry[2], entry[3]};
+            for (var entry : results) {
+                answer[index++] = new int[]{entry[0], entry[1], entry[2], entry[3]};
             }
 
             return answer;
@@ -89,13 +146,13 @@ public class FindAllGroupsOfFarmland {
 
         private int[] visitLand(int[][] land, int row, int col, boolean[][] visited) {
             Queue<int[]> queue = new LinkedList<>();
-            queue.offer(new int[] {row, col});
+            queue.offer(new int[]{row, col});
 
             int m = land.length;
             int n = land[0].length;
 
             int[] curr = null;
-            while(!queue.isEmpty()) {
+            while (!queue.isEmpty()) {
                 curr = queue.poll();
 
                 int r = curr[0];
@@ -103,20 +160,20 @@ public class FindAllGroupsOfFarmland {
 
                 visited[r][c] = true;
 
-                if(r > 0 && land[r - 1][c] == 1 && !visited[r - 1][c]) {
-                    queue.offer(new int[] {r - 1, c});
+                if (r > 0 && land[r - 1][c] == 1 && !visited[r - 1][c]) {
+                    queue.offer(new int[]{r - 1, c});
                 }
 
-                if(r < m - 1 && land[r + 1][c] == 1 && !visited[r + 1][c]) {
-                    queue.offer(new int[] {r + 1, c});
+                if (r < m - 1 && land[r + 1][c] == 1 && !visited[r + 1][c]) {
+                    queue.offer(new int[]{r + 1, c});
                 }
 
-                if(c > 0 && land[r][c - 1] == 1 && !visited[r][c - 1]) {
-                    queue.offer(new int[] {r, c - 1});
+                if (c > 0 && land[r][c - 1] == 1 && !visited[r][c - 1]) {
+                    queue.offer(new int[]{r, c - 1});
                 }
 
-                if(c < n - 1 && land[r][c + 1] == 1 && !visited[r][c + 1]) {
-                    queue.offer(new int[] {r, c + 1});
+                if (c < n - 1 && land[r][c + 1] == 1 && !visited[r][c + 1]) {
+                    queue.offer(new int[]{r, c + 1});
                 }
             }
 
